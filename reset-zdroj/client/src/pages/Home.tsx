@@ -26,6 +26,7 @@ export default function Home(){
  const page=location.split("?")[0];const setLocale=(v:Lang)=>{setLang(v);localStorage.setItem("human-reset-lang",v)};
  const beginCheckout=()=>{window.location.href=BUY_URL};
  useEffect(()=>{document.documentElement.lang=lang;document.title="STOP. STOP. STOP. — Code Shift Method";const description=document.querySelector('meta[name="description"]');if(description)description.setAttribute("content",`${t.tagline} ${t.lead}`)},[lang,t.lead]);
+ useEffect(()=>{if(!(sound&&page==="/experience"))return;const a=new Audio("/reset/csm-hudba.mp3");a.loop=true;a.volume=.45;a.play().catch(()=>{});return()=>{a.pause()}},[sound,page]);
  const start=()=>{setCategory("overthinking");setStep(0);setAnswer("");setSecond("");setAction("");setShare(false);recordEvent("reset_click");setCounter(eventCount());setLocation("/reset")};
  const openCat=(c:Category)=>{setCategory(c);setStep(0);setAnswer("");setSecond("");setAction("");setLocation("/experience")};
  const toResult=()=>{recordEvent("reset_complete");setCounter(eventCount());setLocation("/result")};
