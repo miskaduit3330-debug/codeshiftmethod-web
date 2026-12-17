@@ -103,7 +103,7 @@
       d.querySelector('form').onsubmit = function (e) {
         e.preventDefault();
         var f = e.target, btn = f.querySelector('button'); btn.disabled = true; btn.textContent = 'Posielam…';
-        var n = new FormData(); n.append('meno', f.meno.value); n.append('email', f.email.value);
+        var n = new FormData(); n.append('meno', f.meno.value); n.append('email', f.email.value); n.append('v', 'web');
         var m = new FormData(); m.append('fields[email]', f.email.value); m.append('fields[name]', f.meno.value); m.append('ml-submit', '1'); m.append('anticsrf', 'true');
         try { fetch('https://assets.mailerlite.com/jsonp/2776335/forms/203959554252211494/subscribe', { method: 'POST', body: m, mode: 'no-cors' }); } catch (x) {}
         fetch('/zosit/notify.php', { method: 'POST', body: n }).then(function (r) {
