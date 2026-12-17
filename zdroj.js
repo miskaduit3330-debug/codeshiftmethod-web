@@ -33,8 +33,31 @@
     var zaznam = { z: (zdroj || 'priamo').slice(0, 60), k: kampan.slice(0, 40), s: location.pathname.slice(0, 60), d: teraz };
     if (!data.p) data.p = zaznam;              // prvá návšteva
     if (zdroj || !data.l) data.l = zaznam;     // posledný známy zdroj (priama návšteva ho neprepíše)
-    var v = encodeURIComponent(JSON.stringify(data));
-    document.cookie = 'csm_zdroj=' + v + '; path=/; max-age=' + 60 * 60 * 24 * 90 + '; SameSite=Lax; Secure';
+    function uloz() {
+      var v = encodeURIComponent(JSON.stringify(data));
+      document.cookie = 'csm_zdroj=' + v + '; path=/; max-age=' + 60 * 60 * 24 * 90 + '; SameSite=Lax; Secure';
+    }
+    function zmaz() { document.cookie = 'csm_zdroj=; path=/; max-age=0; SameSite=Lax; Secure'; }
+    var S = 'csm_suhlas', suhlas = null;
+    try { suhlas = localStorage.getItem(S); } catch (e) {}
+    if (suhlas === 'ano') { uloz(); return; }
+    if (suhlas === 'nie') { zmaz(); return; }
+    // ešte sa nerozhodla: cookie neukladáme, kým nesúhlasí
+    function lista() {
+      var css = document.createElement('style');
+      css.textContent = '#csmC{position:fixed;left:12px;right:12px;bottom:12px;z-index:100000;max-width:560px;margin:0 auto;background:#344936;color:#f6f1e7;border-radius:12px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.3);font:15px/1.45 Arial,sans-serif}'
+        + '#csmC p{margin:0 0 10px}#csmC a{color:#e8cf9f}#csmC .r{display:flex;gap:8px;flex-wrap:wrap}'
+        + '#csmC button{flex:1;min-width:120px;padding:10px 14px;border-radius:8px;font:700 15px Arial,sans-serif;cursor:pointer;border:1px solid #e8cf9f}'
+        + '#csmC .a{background:#e8cf9f;color:#2b2b28}#csmC .n{background:transparent;color:#f6f1e7}';
+      document.head.appendChild(css);
+      var c = document.createElement('div'); c.id = 'csmC'; c.setAttribute('role', 'dialog'); c.setAttribute('aria-label', 'Súhlas s cookies');
+      c.innerHTML = '<p>Používam jeden malý súbor cookie, aby som vedela, odkiaľ ste na web prišli (napríklad z Facebooku). Reklamné cookies nepoužívam. <a href="/ochrana-udajov.html">Viac info</a></p>'
+        + '<div class="r"><button class="a" type="button">Súhlasím</button><button class="n" type="button">Nesúhlasím</button></div>';
+      document.body.appendChild(c);
+      c.querySelector('.a').onclick = function () { try { localStorage.setItem(S, 'ano'); } catch (e) {} uloz(); c.remove(); };
+      c.querySelector('.n').onclick = function () { try { localStorage.setItem(S, 'nie'); } catch (e) {} zmaz(); c.remove(); };
+    }
+    if (document.body) lista(); else document.addEventListener('DOMContentLoaded', lista);
   } catch (e) {}
 })();
 
